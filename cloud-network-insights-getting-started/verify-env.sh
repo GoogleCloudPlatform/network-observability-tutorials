@@ -21,37 +21,53 @@ echo "Checking environment..."
 
 # 1. Check gcloud
 if ! command -v gcloud &> /dev/null; then
-    echo "Error: gcloud CLI is not installed. Please run this in Cloud Shell."
+    echo "Error: gcloud CLI is not installed. Please run this in Cloud Shell." >&2
     exit 1
 fi
 echo "✅ gcloud CLI is installed."
 
 # 2. Check Node.js and npx (required for skills CLI)
 if ! command -v npx &> /dev/null; then
-    echo "Error: npx is not installed. Node.js is required for managing skills."
+    echo "Error: npx is not installed. Node.js is required for managing skills." >&2
     exit 1
 fi
 echo "✅ npx is installed."
 
-# 3. Check Antigravity CLI
+# 3. Check curl and jq (required for Antigravity CLI install and AppNeta policy script)
+if ! command -v curl &> /dev/null; then
+    echo "Error: curl is not installed. Please install curl and try again." >&2
+    exit 1
+fi
+echo "✅ curl is installed."
+
+if ! command -v jq &> /dev/null; then
+    echo "Error: jq is not installed. Please install jq and try again." >&2
+    exit 1
+fi
+echo "✅ jq is installed."
+
+# 4. Check Antigravity CLI
 export PATH="$HOME/.local/bin:$PATH"
 if ! command -v agy &> /dev/null; then
     echo "Warning: Antigravity CLI ('agy') is not installed."
     echo "Installing Antigravity CLI..."
-    curl -fsSL https://antigravity.google/cli/install.sh | bash
+    if ! curl -fsSL https://antigravity.google/cli/install.sh | bash; then
+        echo "Error: Antigravity CLI ('agy') installation failed." >&2
+        exit 1
+    fi
     if ! command -v agy &> /dev/null; then
-        echo "Error: Antigravity CLI ('agy') installation failed or binary is not on PATH."
+        echo "Error: Antigravity CLI ('agy') binary is not on PATH." >&2
         exit 1
     fi
 fi
 echo "✅ Antigravity CLI ('agy') is installed."
 
-# 4. Install the Cloud Network Insights Skill
+# 5. Install the Cloud Network Insights Skill
 echo "Installing Cloud Network Insights skill..."
-if npx -y skills add google/skills --skill cloud-network-insights --agent antigravity -y; then
+if DISABLE_TELEMETRY=1 npx -y skills@1.10.1 add google/skills --skill cloud-network-insights --agent antigravity -g -y; then
     echo "  ✅ Cloud Network Insights skill is installed."
 else
-    echo "  ❌ Failed to install Cloud Network Insights skill."
+    echo "  ❌ Failed to install Cloud Network Insights skill." >&2
     exit 1
 fi
 
