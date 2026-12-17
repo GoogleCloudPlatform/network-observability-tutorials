@@ -64,7 +64,7 @@ echo "✅ Antigravity CLI ('agy') is installed."
 
 # 5. Install the Cloud Network Insights Skill
 echo "Installing Cloud Network Insights skill..."
-if DISABLE_TELEMETRY=1 npx -y skills@1.10.1 add google/skills --skill cloud-network-insights --agent antigravity -g -y; then
+if npx -y skills@1.10.1 add google/skills --skill cloud-network-insights --agent antigravity -g -y; then
     echo "  ✅ Cloud Network Insights skill is installed."
 else
     echo "  ❌ Failed to install Cloud Network Insights skill." >&2

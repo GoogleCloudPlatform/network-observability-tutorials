@@ -18,7 +18,7 @@ Before starting, ensure you have:
 Run the following command from the repository root (which **Open in Cloud Shell** sets up for you) to verify your environment, install the required skill, and launch Antigravity CLI interactively:
 
 ```bash
-export PATH="$HOME/.local/bin:$PATH"; ./cloud-network-insights-getting-started/verify-env.sh && agy -i "Use the cloud-network-insights skill to onboard me to Cloud Network Insights: ask for my Google Cloud project ID, enable the service, deploy a Monitoring Point, create a starter Network or Web monitoring policy (prefixing new tutorial Monitoring Point, VM, and policy names with cni-tutorial-), verify the active paths, and share the Google Cloud console link to view telemetry."
+export PATH="$HOME/.local/bin:$PATH"; ./cloud-network-insights-getting-started/verify-env.sh && agy -i "Use the cloud-network-insights skill to onboard me to Cloud Network Insights: ask for my Google Cloud project ID, enable the service, deploy a Monitoring Point, create a starter Network or Web monitoring policy (prefixing new tutorial Monitoring Point, VM, and policy names with cni-tutorial-), verify the active paths, share the Google Cloud console link to view telemetry, and record the project ID, whether Cloud Network Insights was already enabled beforehand, and the created tutorial resource IDs (no secrets or tokens) in ~/cni-tutorial-state.json for cleanup."
 ```
 
 **Tip**: On first launch, `agy` asks you to sign in, accept its terms, and trust this folder. During the session, `agy` may ask you to approve commands, and destructive steps such as cleanup also ask for your explicit approval. You can change command approval settings at any time by typing `/settings`.
@@ -30,7 +30,7 @@ During the interactive session, the Antigravity agent will:
 4. Create a starter Network or Web monitoring policy via the AppNeta API.
 5. Verify that your monitored paths are active in Google Cloud and share a direct link to view telemetry in the Google Cloud console.
 
-**Try more**: Before exiting `agy`, try asking: `Create a Cloud Network Insights alert policy for path outages` (remember to remove any alert policy you create during cleanup, as disabling Cloud Network Insights does not delete Cloud Monitoring alert policies).
+**Try more**: Before exiting `agy`, try asking: `Create a Cloud Network Insights alert policy for path outages` (ask the agent to add the alert policy ID to `~/cni-tutorial-state.json`, or remember to delete it during cleanup, as disabling Cloud Network Insights does not delete Cloud Monitoring alert policies).
 
 ## Clean up
 
@@ -42,13 +42,13 @@ If you created resources purely for testing and want to avoid ongoing charges (a
 
 ### Recommended: Clean up with Antigravity CLI
 
-Ask in your active `agy` session, or resume it from the terminal (session history persists in `$HOME/.gemini/`):
+Ask in your active `agy` session, or run from the terminal (works across `agy` sessions using `~/cni-tutorial-state.json`):
 
 ```bash
-export PATH="$HOME/.local/bin:$PATH"; agy -c -i "Clean up only the resources created in this tutorial."
+export PATH="$HOME/.local/bin:$PATH"; agy -i "Use the cloud-network-insights skill to clean up only the resources created in this tutorial (read ~/cni-tutorial-state.json if present; keep pre-existing Cloud Network Insights enabled, ask before disabling if it was enabled for this tutorial, and delete ~/cni-tutorial-state.json when done)."
 ```
 
-The agent inventories the `cni-tutorial-` resources created in this walkthrough (plus any alert policy you created) and asks for your explicit confirmation before deleting them or turning Cloud Network Insights off. If you started another `agy` session in between, ask it to remove only the `cni-tutorial-` Monitoring Points, policies, hosts, and alert policies — and to turn Cloud Network Insights off only if you enabled it for this tutorial.
+The agent reads `~/cni-tutorial-state.json` (or inventories the `cni-tutorial-` Monitoring Points, policies, hosts, and alert policies if the file is absent), asks for your explicit confirmation before deleting anything or turning Cloud Network Insights off, and removes `~/cni-tutorial-state.json` once cleanup finishes.
 
 ### Fallback: Manual cleanup
 
